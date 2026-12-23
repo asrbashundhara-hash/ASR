@@ -1,0 +1,3 @@
+employee_id,name,age,appointment_letter,id_card,service_book,probation_months,clerical,daily_hours,weekly_hours,weekly_holiday_days,overtime_rate,wage_pay_day,casual_leave,sick_leave,festival_holidays,annual_leave_per_days,maternity_days,festival_bonus_per_year,termination_notice_days,retirement_age
+E-001,Example Worker,25,yes,yes,yes,3,no,8,48,1,2,7,10,14,13,18,120,2,120,60
+E-002,Example Problem,16,no,no,no,9,no,11,66,0,1.5,12,6,7,10,24,90,1,30,58

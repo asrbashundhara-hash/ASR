@@ -25,12 +25,14 @@ experience in financial audit, inventory, procurement, and compliance.
 - `templates/finding-register.csv` — track findings, risk rating, owner, due date, status
 - `templates/audit-plan.csv` — annual/quarterly audit plan with scope and timing
 - `templates/inventory-count.csv` — physical count sheet with variance columns
+- `templates/labour-compliance.csv` — employee data template for the labour law checker
 
 ## Tools
 
 - `tools/duplicate_payments.py` — flags possible duplicate payments in a CSV export
   (same vendor + amount + invoice/date proximity)
 - `tools/three_way_match.py` — PO vs GRN vs invoice exception report with possible excess payment
+- `tools/labour_compliance.py` — Bangladesh Labour Act 2006 (as amended to 2026) bulk compliance checker; also available as the Labour Law Helper tab on the website
 
 ```bash
 python3 tools/duplicate_payments.py payments.csv

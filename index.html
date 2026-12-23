@@ -29,6 +29,11 @@
   pre{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow:auto;white-space:pre-wrap}
   a{color:var(--accent)}
   ul{line-height:1.9}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin:1rem 0}
+  .grid label{font-size:.85rem;color:var(--muted);display:block}
+  .grid input,.grid select{width:100%;margin-top:.3rem;padding:.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--border);padding:.45rem;text-align:left;vertical-align:top}
   footer{text-align:center;color:var(--muted);padding:1rem;font-size:.85rem}
 </style>
 </head>
@@ -45,6 +50,7 @@
   <button data-tab="compliance">Compliance</button>
   <button data-tab="duplicates">Duplicate Payments</button>
   <button data-tab="threeway">Three-Way Match</button>
+  <button data-tab="labour">Labour Law Helper</button>
   <button data-tab="templates">Templates</button>
 </nav>
 
@@ -93,6 +99,63 @@
     <pre id="twResult">Results will appear here.</pre>
   </section>
 
+  <section id="labour">
+    <h2>Labour Law Helper — Bangladesh</h2>
+    <p>Check employee compliance against the <strong>Bangladesh Labour Act 2006</strong> as amended in 2013, 2018, 2025 and by the <strong>Labour (Amendment) Act 2026</strong>. Audit reference only, not legal advice — vouch flags to source documents.</p>
+
+    <h3>1. Single employee check</h3>
+    <div class="grid" id="labForm">
+      <label>Age <input type="number" id="lf_age" value="25"></label>
+      <label>Appointment letter <select id="lf_letter"><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Photo ID card <select id="lf_idcard"><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Service book <select id="lf_service"><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Probation (months) <input type="number" id="lf_probation" value="3"></label>
+      <label>Clerical work? <select id="lf_clerical"><option value="no">No</option><option value="yes">Yes</option></select></label>
+      <label>Daily hours <input type="number" id="lf_daily" value="8" step="0.5"></label>
+      <label>Weekly hours <input type="number" id="lf_weekly" value="48"></label>
+      <label>Weekly holiday (days) <input type="number" id="lf_holiday" value="1" step="0.5"></label>
+      <label>Overtime rate (x basic) <input type="number" id="lf_ot" value="2" step="0.5"></label>
+      <label>Wage pay day (working day) <input type="number" id="lf_payday" value="7"></label>
+      <label>Casual leave / year <input type="number" id="lf_casual" value="10"></label>
+      <label>Sick leave / year <input type="number" id="lf_sick" value="14"></label>
+      <label>Festival holidays / year <input type="number" id="lf_festival" value="13"></label>
+      <label>Annual leave: 1 day per ? worked <input type="number" id="lf_annual" value="18"></label>
+      <label>Maternity benefit (days) <input type="number" id="lf_maternity" value="120"></label>
+      <label>Festival bonuses / year <input type="number" id="lf_bonus" value="2"></label>
+      <label>Termination notice (days) <input type="number" id="lf_notice" value="120"></label>
+      <label>Retirement age <input type="number" id="lf_retire" value="60"></label>
+    </div>
+    <button class="btn" onclick="checkLabourForm()">Check compliance</button>
+    <pre id="labResult">Results will appear here.</pre>
+
+    <h3>2. Bulk check (CSV)</h3>
+    <p>Paste employee rows using the <a href="templates/labour-compliance.csv" download>labour-compliance.csv</a> format. Runs in your browser — no data is uploaded.</p>
+    <textarea id="labCsv" placeholder="employee_id,name,age,appointment_letter,..."></textarea>
+    <button class="btn" onclick="checkLabourCsv()">Check all employees</button>
+    <pre id="labCsvResult">Results will appear here.</pre>
+
+    <h3>3. Key rules (with sections)</h3>
+    <table>
+      <tr><th>Area</th><th>Rule</th><th>Section</th></tr>
+      <tr><td>Appointment letter + photo ID</td><td>Mandatory</td><td>s.5</td></tr>
+      <tr><td>Probation</td><td>6 months clerical, 3 months others (+3 skilled)</td><td>s.4(8)</td></tr>
+      <tr><td>Child labour</td><td>None below 14; adolescents restricted</td><td>ss.34–44</td></tr>
+      <tr><td>Hours</td><td>8/day, 48/week; max 10/day, 60/week with overtime</td><td>ss.100–102</td></tr>
+      <tr><td>Weekly holiday</td><td>1 day (1.5 shops/offices)</td><td>s.103</td></tr>
+      <tr><td>Overtime</td><td>2x basic+DA; hourly = monthly basic ÷ 208</td><td>s.108</td></tr>
+      <tr><td>Leave</td><td>Casual 10, sick 14, annual 1/18 (1/14 factories)</td><td>ss.115–117</td></tr>
+      <tr><td>Festival holidays</td><td>13 days (2026 amendment)</td><td>s.118</td></tr>
+      <tr><td>Maternity</td><td>120 days, 60+60 (2026 amendment)</td><td>s.46</td></tr>
+      <tr><td>Wage payment</td><td>By 7th working day</td><td>s.123</td></tr>
+      <tr><td>Festival bonus</td><td>2/year, up to 1 month basic each</td><td>Rule 111(5)</td></tr>
+      <tr><td>Termination</td><td>120 days notice; 30 days wages/year</td><td>s.26</td></tr>
+      <tr><td>Resignation</td><td>60 days notice; 7/15/30 days wages per year</td><td>s.27</td></tr>
+      <tr><td>Provident fund</td><td>Mandatory at 100+ permanent workers</td><td>Ch. XVII</td></tr>
+      <tr><td>Retirement</td><td>Age 60</td><td>s.28</td></tr>
+    </table>
+    <p>Full reference: <a href="docs/labour-law-bangladesh.md">docs/labour-law-bangladesh.md</a></p>
+  </section>
+
   <section id="templates">
     <h2>Templates</h2>
     <ul>
@@ -103,6 +166,8 @@
       <li><a href="checklists/procurement-audit.md">Procurement checklist (Markdown)</a></li>
       <li><a href="checklists/financial-audit.md">Financial checklist (Markdown)</a></li>
       <li><a href="checklists/compliance.md">Compliance checklist (Markdown)</a></li>
+      <li><a href="templates/labour-compliance.csv" download>Labour Compliance CSV template</a></li>
+      <li><a href="docs/labour-law-bangladesh.md">Bangladesh labour law reference</a></li>
       <li><a href="docs/audit-approach.md">Audit approach notes</a></li>
     </ul>
   </section>
@@ -262,6 +327,68 @@ function checkThreeWay(){
   });
   out.textContent = (text || "All lines matched.\n") +
     `\n${exceptions} exception line(s), ${ok} matched line(s), ${lines.length-1} total.`;
+}
+
+function labourIssues(r){
+  const issues=[]; const num=k=>{const v=parseFloat(r[k]);return isNaN(v)?null:v;};
+  const yes=k=>["yes","y","true","1"].includes(String(r[k]||"").trim().toLowerCase());
+  const age=num("age");
+  if(age!==null&&age<14)issues.push(["HIGH",`Age ${age} — child labour prohibited`,"ss.34-44"]);
+  else if(age!==null&&age<18)issues.push(["MEDIUM",`Age ${age} — adolescent: restricted hours, no hazardous work`,"ss.34-44"]);
+  if(!yes("appointment_letter"))issues.push(["HIGH","No appointment letter","s.5"]);
+  if(!yes("id_card"))issues.push(["MEDIUM","No photo identity card","s.5"]);
+  if(!yes("service_book"))issues.push(["LOW","No service book","s.6"]);
+  const prob=num("probation_months"), limit=yes("clerical")?6:3;
+  if(prob!==null&&prob>limit+(yes("clerical")?0:3))issues.push(["MEDIUM",`Probation ${prob} months exceeds limit`,"s.4(8)"]);
+  const daily=num("daily_hours"), weekly=num("weekly_hours");
+  if(daily!==null&&daily>10)issues.push(["HIGH",`Daily hours ${daily} exceed max 10`,"s.100"]);
+  else if(daily!==null&&daily>8&&(num("overtime_rate")||0)<2)issues.push(["MEDIUM","Overtime rate below 2x","s.108"]);
+  if(weekly!==null&&weekly>60)issues.push(["HIGH",`Weekly hours ${weekly} exceed max 60`,"s.102"]);
+  const hol=num("weekly_holiday_days");
+  if(hol!==null&&hol<1)issues.push(["HIGH",`Weekly holiday ${hol} day(s), minimum 1`,"s.103"]);
+  const pay=num("wage_pay_day");
+  if(pay!==null&&pay>7)issues.push(["MEDIUM",`Wages paid day ${pay}, after 7th working day`,"s.123"]);
+  [["casual_leave",10,"Casual leave","s.115"],["sick_leave",14,"Sick leave","s.116"],
+   ["festival_holidays",13,"Festival holidays","s.118"],["maternity_days",120,"Maternity days","s.46"],
+   ["festival_bonus_per_year",2,"Festival bonuses/year","Rule 111(5)"],
+   ["termination_notice_days",120,"Termination notice days","s.26"]].forEach(([k,min,label,sec])=>{
+    const v=num(k); if(v!==null&&v<min)issues.push(["MEDIUM",`${label} ${v}, minimum ${min}`,sec]);});
+  const per=num("annual_leave_per_days");
+  if(per!==null&&per>18)issues.push(["MEDIUM",`Annual leave 1 per ${per} days; minimum 1 per 18 (1 per 14 factories)`,"s.117"]);
+  const ret=num("retirement_age");
+  if(ret!==null&&ret<60)issues.push(["LOW",`Retirement age ${ret}, Act provides 60`,"s.28"]);
+  return issues;
+}
+function formatIssues(issues){
+  if(!issues.length)return "No compliance issues found on the checks performed.";
+  return issues.map(([s,m,sec])=>`[${s}] ${m} (${sec})`).join("\n")+
+    `\n\n${issues.length} issue(s). Vouch to source documents before reporting.`;
+}
+function checkLabourForm(){
+  const v=id=>document.getElementById(id).value;
+  const r={age:v("lf_age"),appointment_letter:v("lf_letter"),id_card:v("lf_idcard"),
+    service_book:v("lf_service"),probation_months:v("lf_probation"),clerical:v("lf_clerical"),
+    daily_hours:v("lf_daily"),weekly_hours:v("lf_weekly"),weekly_holiday_days:v("lf_holiday"),
+    overtime_rate:v("lf_ot"),wage_pay_day:v("lf_payday"),casual_leave:v("lf_casual"),
+    sick_leave:v("lf_sick"),festival_holidays:v("lf_festival"),annual_leave_per_days:v("lf_annual"),
+    maternity_days:v("lf_maternity"),festival_bonus_per_year:v("lf_bonus"),
+    termination_notice_days:v("lf_notice"),retirement_age:v("lf_retire")};
+  document.getElementById("labResult").textContent=formatIssues(labourIssues(r));
+}
+function checkLabourCsv(){
+  const lines=document.getElementById("labCsv").value.trim().split(/\r?\n/).filter(Boolean);
+  const out=document.getElementById("labCsvResult");
+  if(lines.length<2){out.textContent="Paste CSV with header + at least one employee row.";return;}
+  const head=lines[0].split(",").map(h=>h.trim().toLowerCase());
+  let text="",total=0;
+  lines.slice(1).forEach(line=>{
+    const p=line.split(",").map(x=>x.trim()); const r={};
+    head.forEach((h,i)=>r[h]=p[i]);
+    const issues=labourIssues(r); total+=issues.length;
+    if(issues.length)text+=`\n${r.employee_id||"?"} ${r.name||""}: ${issues.length} issue(s)\n`+
+      issues.map(([s,m,sec])=>`  [${s}] ${m} (${sec})`).join("\n")+"\n";
+  });
+  out.textContent=(text||"No issues found.\n")+`\n${total} issue(s) across ${lines.length-1} employee(s).`;
 }
 
 </script>
