@@ -1,21 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASR — Internal Audit Tools</title>
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--border:#334155}
+  :root,[data-theme="light"]{--bg:#f4f7f5;--card:#ffffff;--text:#14231c;--muted:#5b6b62;--accent:#0f766e;--on-accent:#ffffff;--ok:#16a34a;--warn:#d97706;--border:#d7e0da;--input:#fbfdfc;--shadow:0 10px 30px rgba(15,60,50,.08)}
+  [data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--on-accent:#082f49;--ok:#4ade80;--warn:#fbbf24;--border:#334155;--input:#0b1220;--shadow:none}
+  [data-theme="royal"]{--bg:#17122b;--card:#241b42;--text:#f1ebff;--muted:#b8a9d9;--accent:#c084fc;--on-accent:#2e1065;--ok:#4ade80;--warn:#fbbf24;--border:#3d2f66;--input:#120d24;--shadow:0 10px 30px rgba(0,0,0,.35)}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-  header{padding:2rem 1rem 1rem;text-align:center}
+  header{padding:2.5rem 1rem 1rem;text-align:center}
+  .theme-switch{display:flex;gap:.4rem;justify-content:center;margin-top:1rem}
+  .theme-switch button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+  .theme-switch button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
   header h1{margin:0;font-size:2rem}
   header p{color:var(--muted);margin:.5rem 0 0}
   nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:1rem}
   nav button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.5rem 1rem;cursor:pointer;font-size:.95rem}
-  nav button.active{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:600}
+  nav button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
   main{max-width:900px;margin:0 auto;padding:0 1rem 3rem}
-  section{display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+  section{display:none;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow)}
   section.active{display:block}
   h2{margin-top:0}
   .progress{height:10px;background:var(--border);border-radius:999px;overflow:hidden;margin:.75rem 0 1rem}
@@ -23,10 +28,10 @@
   label.item{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid var(--border);cursor:pointer}
   label.item input{margin-top:.25rem;transform:scale(1.2)}
   label.item.done span{color:var(--muted);text-decoration:line-through}
-  textarea{width:100%;min-height:140px;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.75rem;font-family:ui-monospace,monospace}
-  .btn{background:var(--accent);color:#082f49;border:none;border-radius:8px;padding:.6rem 1.1rem;font-weight:600;cursor:pointer;margin-top:.75rem}
+  textarea{width:100%;min-height:140px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.75rem;font-family:ui-monospace,monospace}
+  .btn{background:var(--accent);color:var(--on-accent);border:none;border-radius:8px;padding:.6rem 1.1rem;font-weight:600;cursor:pointer;margin-top:.75rem}
   .btn.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-  pre{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:1rem;overflow:auto;white-space:pre-wrap}
+  pre{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow:auto;white-space:pre-wrap}
   a{color:var(--accent)}
   ul{line-height:1.9}
   footer{text-align:center;color:var(--muted);padding:1rem;font-size:.85rem}
@@ -36,6 +41,11 @@
 <header>
   <h1>ASR — Internal Audit Tools</h1>
   <p>Checklists, templates &amp; data tools for financial audit, inventory, procurement and compliance.</p>
+  <div class="theme-switch" aria-label="Theme">
+    <button data-theme-choice="light">Light</button>
+    <button data-theme-choice="dark">Dark</button>
+    <button data-theme-choice="royal">Royal</button>
+  </div>
 </header>
 
 <nav id="tabs">
@@ -102,6 +112,16 @@
 <footer>ASR Internal Audit Tools — adapt to your organisation's policies and current laws before use.</footer>
 
 <script>
+function setTheme(name){
+  document.documentElement.dataset.theme = name;
+  localStorage.setItem("asr-theme", name);
+  document.querySelectorAll("[data-theme-choice]").forEach(b=>
+    b.classList.toggle("active", b.dataset.themeChoice === name));
+}
+document.querySelectorAll("[data-theme-choice]").forEach(b=>
+  b.onclick = ()=>setTheme(b.dataset.themeChoice));
+setTheme(localStorage.getItem("asr-theme") || "light");
+
 const CHECKLISTS = {
   inventory: [
     "Obtain inventory listing as of count date; select high-value / fast / slow-moving samples",
