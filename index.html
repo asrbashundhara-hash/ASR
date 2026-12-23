@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASR — Internal Audit Tools</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--border:#334155}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:2rem 1rem 1rem;text-align:center}
+  header h1{margin:0;font-size:2rem}
+  header p{color:var(--muted);margin:.5rem 0 0}
+  nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:1rem}
+  nav button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.5rem 1rem;cursor:pointer;font-size:.95rem}
+  nav button.active{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:600}
+  main{max-width:900px;margin:0 auto;padding:0 1rem 3rem}
+  section{display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+  section.active{display:block}
+  h2{margin-top:0}
+  .progress{height:10px;background:var(--border);border-radius:999px;overflow:hidden;margin:.75rem 0 1rem}
+  .progress div{height:100%;background:var(--ok);width:0;transition:width .3s}
+  label.item{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid var(--border);cursor:pointer}
+  label.item input{margin-top:.25rem;transform:scale(1.2)}
+  label.item.done span{color:var(--muted);text-decoration:line-through}
+  textarea{width:100%;min-height:140px;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.75rem;font-family:ui-monospace,monospace}
+  .btn{background:var(--accent);color:#082f49;border:none;border-radius:8px;padding:.6rem 1.1rem;font-weight:600;cursor:pointer;margin-top:.75rem}
+  .btn.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  pre{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:1rem;overflow:auto;white-space:pre-wrap}
+  a{color:var(--accent)}
+  ul{line-height:1.9}
+  footer{text-align:center;color:var(--muted);padding:1rem;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>ASR — Internal Audit Tools</h1>
+  <p>Checklists, templates &amp; data tools for financial audit, inventory, procurement and compliance.</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="inventory" class="active">Inventory</button>
+  <button data-tab="procurement">Procurement</button>
+  <button data-tab="financial">Financial</button>
+  <button data-tab="compliance">Compliance</button>
+  <button data-tab="duplicates">Duplicate Payments</button>
+  <button data-tab="templates">Templates</button>
+</nav>
+
+<main>
+  <section id="inventory" class="active">
+    <h2>Inventory Audit Checklist</h2>
+    <div class="progress"><div></div></div>
+    <div class="items"></div>
+    <button class="btn secondary" onclick="resetList('inventory')">Reset</button>
+  </section>
+
+  <section id="procurement">
+    <h2>Procurement Audit Checklist</h2>
+    <div class="progress"><div></div></div>
+    <div class="items"></div>
+    <button class="btn secondary" onclick="resetList('procurement')">Reset</button>
+  </section>
+
+  <section id="financial">
+    <h2>Financial Audit Checklist</h2>
+    <div class="progress"><div></div></div>
+    <div class="items"></div>
+    <button class="btn secondary" onclick="resetList('financial')">Reset</button>
+  </section>
+
+  <section id="compliance">
+    <h2>Compliance Review Checklist</h2>
+    <div class="progress"><div></div></div>
+    <div class="items"></div>
+    <button class="btn secondary" onclick="resetList('compliance')">Reset</button>
+  </section>
+
+  <section id="duplicates">
+    <h2>Duplicate Payment Checker</h2>
+    <p>Paste CSV with columns <code>vendor,invoice_no,invoice_date,amount</code>. Runs entirely in your browser — no data is uploaded.</p>
+    <textarea id="csv" placeholder="vendor,invoice_no,invoice_date,amount&#10;ABC Ltd,INV-1,2026-12-01,50000&#10;ABC Ltd,INV-1,2026-12-03,50000"></textarea>
+    <button class="btn" onclick="checkDuplicates()">Check duplicates</button>
+    <pre id="dupResult">Results will appear here.</pre>
+  </section>
+
+  <section id="templates">
+    <h2>Templates</h2>
+    <ul>
+      <li><a href="templates/finding-register.csv" download>Finding Register (CSV)</a></li>
+      <li><a href="templates/audit-plan.csv" download>Audit Plan (CSV)</a></li>
+      <li><a href="templates/inventory-count.csv" download>Inventory Count Sheet (CSV)</a></li>
+      <li><a href="checklists/inventory-audit.md">Inventory checklist (Markdown)</a></li>
+      <li><a href="checklists/procurement-audit.md">Procurement checklist (Markdown)</a></li>
+      <li><a href="checklists/financial-audit.md">Financial checklist (Markdown)</a></li>
+      <li><a href="checklists/compliance.md">Compliance checklist (Markdown)</a></li>
+      <li><a href="docs/audit-approach.md">Audit approach notes</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>ASR Internal Audit Tools — adapt to your organisation's policies and current laws before use.</footer>
+
+<script>
+const CHECKLISTS = {
+  inventory: [
+    "Obtain inventory listing as of count date; select high-value / fast / slow-moving samples",
+    "Confirm count date, locations, teams and cut-off procedures",
+    "Observe count; controlled, sequential tags/sheets",
+    "Independent test counts: floor-to-sheet and sheet-to-floor",
+    "Damaged / obsolete / expired stock segregated and identified",
+    "Cut-off verified: last GRN and last dispatch recorded",
+    "Reconcile physical to book stock; investigate variances",
+    "Test unit costs to invoices/costing; valuation method consistent",
+    "Ageing reviewed; obsolescence provision verified",
+    "Negative stock and write-offs checked with approvals",
+    "Store access restricted; custody/recording/approval segregated"
+  ],
+  procurement: [
+    "Requisition with justification; budget checked; approval per authority limits",
+    "Quotations per policy; comparative statement approved",
+    "Vendor documents verified (trade licence, TIN, bank details)",
+    "Conflict-of-interest / related-party check",
+    "Split purchases to avoid thresholds reviewed",
+    "PO issued before supply; terms match approved quotation",
+    "GRN / service completion and quality inspection evidence",
+    "Three-way match: PO vs GRN vs invoice",
+    "VAT/TDS deducted and deposited on time",
+    "Duplicate payment check (vendor + invoice + amount)",
+    "Advances adjusted; ageing reviewed",
+    "Vendor bank changes independently verified"
+  ],
+  financial: [
+    "Trial balance agreed to GL; suspense accounts reviewed",
+    "Manual journals approved and supported; unusual entries checked",
+    "Reconciliations prepared/reviewed; ageing of reconciling items",
+    "Bank reconciliations all accounts; stale cheques followed up",
+    "Cash count agreed to cash book",
+    "Receivables/payables ageing; long-outstanding confirmed",
+    "Credit notes and write-offs approved",
+    "Revenue cut-off around period-end",
+    "Payroll: joiners/leavers, ghost employees, duplicate bank accounts",
+    "Fixed asset register agreed to GL; additions vouched, disposals approved",
+    "Depreciation consistent with policy"
+  ],
+  compliance: [
+    "Trade licence renewed and displayed",
+    "RJSC filings up to date; meeting minutes maintained",
+    "TIN / BIN-VAT registration valid",
+    "VAT returns on time; input/output reconciled",
+    "TDS deducted, deposited, certificates issued",
+    "Income tax return and advance tax as required",
+    "Appointment letters and personnel files maintained",
+    "PF/gratuity, leave, overtime records per law and policy",
+    "Fire licence, drills, first aid, PPE where applicable",
+    "Delegation of authority current and followed",
+    "Prior audit recommendations followed up"
+  ]
+};
+
+function render(id){
+  const saved = JSON.parse(localStorage.getItem("asr-"+id) || "[]");
+  const box = document.querySelector("#"+id+" .items");
+  box.innerHTML = "";
+  CHECKLISTS[id].forEach((text,i)=>{
+    const label = document.createElement("label");
+    label.className = "item" + (saved[i] ? " done" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = !!saved[i];
+    cb.onchange = ()=>{
+      const state = JSON.parse(localStorage.getItem("asr-"+id) || "[]");
+      state[i] = cb.checked;
+      localStorage.setItem("asr-"+id, JSON.stringify(state));
+      render(id);
+    };
+    const span = document.createElement("span"); span.textContent = text;
+    label.append(cb, span); box.appendChild(label);
+  });
+  const done = saved.filter(Boolean).length;
+  document.querySelector("#"+id+" .progress div").style.width =
+    (CHECKLISTS[id].length ? (done/CHECKLISTS[id].length*100) : 0) + "%";
+}
+function resetList(id){ localStorage.removeItem("asr-"+id); render(id); }
+Object.keys(CHECKLISTS).forEach(render);
+
+document.querySelectorAll("#tabs button").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  };
+});
+
+function checkDuplicates(){
+  const lines = document.getElementById("csv").value.trim().split(/\r?\n/).filter(Boolean);
+  const out = document.getElementById("dupResult");
+  if(lines.length < 2){ out.textContent = "Paste CSV with a header row and at least one data row."; return; }
+  const head = lines[0].split(",").map(h=>h.trim().toLowerCase());
+  const idx = {};
+  ["vendor","invoice_no","invoice_date","amount"].forEach(c=>idx[c]=head.indexOf(c));
+  if(Object.values(idx).includes(-1)){ out.textContent = "CSV must contain: vendor, invoice_no, invoice_date, amount"; return; }
+  const groups = {};
+  lines.slice(1).forEach((line,n)=>{
+    const p = line.split(",").map(x=>x.trim());
+    const key = p[idx.vendor].toLowerCase() + "|" + p[idx.amount];
+    (groups[key] = groups[key] || []).push({line:n+2, inv:p[idx.invoice_no], date:p[idx.invoice_date]});
+  });
+  let text = "", flagged = 0;
+  for(const [key,items] of Object.entries(groups)){
+    if(items.length < 2) continue;
+    const invs = items.map(i=>i.inv.toLowerCase());
+    const sameInv = new Set(invs).size < invs.length;
+    const dates = items.map(i=>new Date(i.date));
+    const close = dates.some((a,i)=>dates.slice(i+1).some(b=>!isNaN(a)&&!isNaN(b)&&Math.abs(a-b)<=7*864e5));
+    if(sameInv || close){
+      flagged++;
+      const [vendor,amount] = key.split("|");
+      text += `\nPossible duplicates: vendor=${vendor} amount=${amount}\n`;
+      items.forEach(i=>text += `  line ${i.line}: invoice=${i.inv} date=${i.date}\n`);
+    }
+  }
+  out.textContent = (text || "No possible duplicates found.") +
+    `\n${flagged} possible duplicate group(s) in ${lines.length-1} rows.`;
+}
+</script>
+</body>
+</html>
