@@ -30,6 +30,7 @@ experience in financial audit, inventory, procurement, and compliance.
 
 - `tools/duplicate_payments.py` — flags possible duplicate payments in a CSV export
   (same vendor + amount + invoice/date proximity)
+- `tools/three_way_match.py` — PO vs GRN vs invoice exception report with possible excess payment
 
 ```bash
 python3 tools/duplicate_payments.py payments.csv
@@ -41,7 +42,7 @@ Expected columns: `vendor,invoice_no,invoice_date,amount` (extra columns are ign
 
 - [ ] Excel versions of the templates with formulas and conditional formatting
 - [ ] Benford's law analysis tool
-- [ ] Three-way match (PO / GRN / invoice) exception report
+- [x] Three-way match (PO / GRN / invoice) exception report
 - [ ] Inventory ageing and slow-moving stock analysis
 - [ ] Audit report template (Word)
 

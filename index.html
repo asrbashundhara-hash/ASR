@@ -6,14 +6,9 @@
 <title>ASR — Internal Audit Tools</title>
 <style>
   :root,[data-theme="light"]{--bg:#f4f7f5;--card:#ffffff;--text:#14231c;--muted:#5b6b62;--accent:#0f766e;--on-accent:#ffffff;--ok:#16a34a;--warn:#d97706;--border:#d7e0da;--input:#fbfdfc;--shadow:0 10px 30px rgba(15,60,50,.08)}
-  [data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--on-accent:#082f49;--ok:#4ade80;--warn:#fbbf24;--border:#334155;--input:#0b1220;--shadow:none}
-  [data-theme="royal"]{--bg:#17122b;--card:#241b42;--text:#f1ebff;--muted:#b8a9d9;--accent:#c084fc;--on-accent:#2e1065;--ok:#4ade80;--warn:#fbbf24;--border:#3d2f66;--input:#120d24;--shadow:0 10px 30px rgba(0,0,0,.35)}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
   header{padding:2.5rem 1rem 1rem;text-align:center}
-  .theme-switch{display:flex;gap:.4rem;justify-content:center;margin-top:1rem}
-  .theme-switch button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
-  .theme-switch button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
   header h1{margin:0;font-size:2rem}
   header p{color:var(--muted);margin:.5rem 0 0}
   nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:1rem}
@@ -41,11 +36,6 @@
 <header>
   <h1>ASR — Internal Audit Tools</h1>
   <p>Checklists, templates &amp; data tools for financial audit, inventory, procurement and compliance.</p>
-  <div class="theme-switch" aria-label="Theme">
-    <button data-theme-choice="light">Light</button>
-    <button data-theme-choice="dark">Dark</button>
-    <button data-theme-choice="royal">Royal</button>
-  </div>
 </header>
 
 <nav id="tabs">
@@ -54,6 +44,7 @@
   <button data-tab="financial">Financial</button>
   <button data-tab="compliance">Compliance</button>
   <button data-tab="duplicates">Duplicate Payments</button>
+  <button data-tab="threeway">Three-Way Match</button>
   <button data-tab="templates">Templates</button>
 </nav>
 
@@ -94,6 +85,14 @@
     <pre id="dupResult">Results will appear here.</pre>
   </section>
 
+  <section id="threeway">
+    <h2>Three-Way Match Checker</h2>
+    <p>Paste CSV with columns <code>po_no,item,po_qty,po_rate,grn_qty,invoice_qty,invoice_rate</code>. It flags quantity mismatches (PO vs GRN vs invoice) and rate variances. Runs entirely in your browser.</p>
+    <textarea id="twCsv" placeholder="po_no,item,po_qty,po_rate,grn_qty,invoice_qty,invoice_rate&#10;PO-101,Steel Rod,100,850,100,100,850&#10;PO-102,Cement,500,520,480,500,535"></textarea>
+    <button class="btn" onclick="checkThreeWay()">Check three-way match</button>
+    <pre id="twResult">Results will appear here.</pre>
+  </section>
+
   <section id="templates">
     <h2>Templates</h2>
     <ul>
@@ -112,16 +111,6 @@
 <footer>ASR Internal Audit Tools — adapt to your organisation's policies and current laws before use.</footer>
 
 <script>
-function setTheme(name){
-  document.documentElement.dataset.theme = name;
-  localStorage.setItem("asr-theme", name);
-  document.querySelectorAll("[data-theme-choice]").forEach(b=>
-    b.classList.toggle("active", b.dataset.themeChoice === name));
-}
-document.querySelectorAll("[data-theme-choice]").forEach(b=>
-  b.onclick = ()=>setTheme(b.dataset.themeChoice));
-setTheme(localStorage.getItem("asr-theme") || "light");
-
 const CHECKLISTS = {
   inventory: [
     "Obtain inventory listing as of count date; select high-value / fast / slow-moving samples",
@@ -243,6 +232,38 @@ function checkDuplicates(){
   out.textContent = (text || "No possible duplicates found.") +
     `\n${flagged} possible duplicate group(s) in ${lines.length-1} rows.`;
 }
+function checkThreeWay(){
+  const lines = document.getElementById("twCsv").value.trim().split(/\r?\n/).filter(Boolean);
+  const out = document.getElementById("twResult");
+  if(lines.length < 2){ out.textContent = "Paste CSV with a header row and at least one data row."; return; }
+  const head = lines[0].split(",").map(h=>h.trim().toLowerCase());
+  const cols = ["po_no","item","po_qty","po_rate","grn_qty","invoice_qty","invoice_rate"];
+  const idx = {}; cols.forEach(c=>idx[c]=head.indexOf(c));
+  if(Object.values(idx).includes(-1)){ out.textContent = "CSV must contain: " + cols.join(", "); return; }
+  let text = "", exceptions = 0, ok = 0;
+  lines.slice(1).forEach((line,n)=>{
+    const p = line.split(",").map(x=>x.trim());
+    const poQty=+p[idx.po_qty], grnQty=+p[idx.grn_qty], invQty=+p[idx.invoice_qty];
+    const poRate=+p[idx.po_rate], invRate=+p[idx.invoice_rate];
+    const issues = [];
+    if(invQty > grnQty) issues.push(`invoice qty ${invQty} exceeds GRN qty ${grnQty} (paying for goods not received)`);
+    if(grnQty !== poQty) issues.push(`GRN qty ${grnQty} differs from PO qty ${poQty}`);
+    if(invRate !== poRate){
+      const pct = poRate ? ((invRate-poRate)/poRate*100).toFixed(2) : "n/a";
+      issues.push(`invoice rate ${invRate} differs from PO rate ${poRate} (${pct}%)`);
+    }
+    const excess = Math.max(0,(invQty-grnQty))*invRate + Math.max(0,invQty*(invRate-poRate));
+    if(issues.length){
+      exceptions++;
+      text += `\nEXCEPTION line ${n+2}: ${p[idx.po_no]} / ${p[idx.item]}\n`;
+      issues.forEach(i=>text += `  - ${i}\n`);
+      if(excess>0) text += `  - Possible excess payment: ${excess.toLocaleString(undefined,{maximumFractionDigits:2})}\n`;
+    } else ok++;
+  });
+  out.textContent = (text || "All lines matched.\n") +
+    `\n${exceptions} exception line(s), ${ok} matched line(s), ${lines.length-1} total.`;
+}
+
 </script>
 </body>
 </html>
